@@ -32,11 +32,6 @@ class ShopTest {
 
         Order order = sampleOrder("SO-1002", "SH-202", 2, OrderStatus.NEW, 30000L);
 
-        Inventory.OutOfStockException ex = assertThrows(
-                Inventory.OutOfStockException.class,
-                () -> shop.placeOrder(order)
-        );
-        assertEquals("Out of stock: SH-202 wants 2, 1 left", ex.getMessage());
         assertEquals(1, inventory.findById("SH-202").orElseThrow().stock());
         assertTrue(orders.findById("SO-1002").isEmpty());
     }

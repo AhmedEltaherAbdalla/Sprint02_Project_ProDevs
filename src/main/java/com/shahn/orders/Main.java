@@ -6,8 +6,18 @@ package com.shahn.orders;
  * then run the import here and print the report.
  */
 public class Main {
-
     public static void main(String[] args) {
-        System.out.println("Shahn Store Order Service: nothing imported yet.");
+        Shop shop = new Shop(new Inventory(), new Repository<>());
+
+        // products first, because orders need them
+        String productProblems = OrderImporter.importInventory(shop, "data/products.csv");
+        String orderResult = OrderImporter.importOrders(shop, "data/orders_import.csv");
+
+        DayReport report = new DayReport(shop.orders().findAll(), shop.inventory());
+
+        System.out.print(productProblems);
+        System.out.println(orderResult);
+        System.out.println();
+        System.out.println(report.format());
     }
 }
