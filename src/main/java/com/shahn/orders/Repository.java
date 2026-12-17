@@ -3,7 +3,7 @@ package com.shahn.orders;
 import java.util.*;
 
 public class Repository<ID,T>{
-    private final Map<ID,T> map=new HashMap<>();
+    private final Map<ID,T> map=new LinkedHashMap<>();
     public void save(ID key,T value){
         map.put(key,value);
     }
