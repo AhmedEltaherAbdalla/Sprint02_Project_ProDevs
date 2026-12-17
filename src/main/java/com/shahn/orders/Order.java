@@ -17,7 +17,7 @@ public record Order(String id, Customer customer, String sku, int quantity, Orde
         
         if (status == null)
             throw new IllegalArgumentException("Status must not be null");
-        
+
         if (total < 0)
             throw new IllegalArgumentException("Total must not be negative: " + total);
     }

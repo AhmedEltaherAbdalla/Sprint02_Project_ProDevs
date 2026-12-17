@@ -3,12 +3,6 @@ package com.shahn.orders;
 import java.util.Optional;
 
 public class Inventory extends Repository<String,Product>{
-
-    static class OutOfStockException extends RuntimeException{
-        public OutOfStockException(String sku,int requestedQuantity,int stockQuantity){
-            super("Out of stock: "+ sku+  " wants "+ requestedQuantity +", "+stockQuantity+" left");
-        }
-    }
     void take(String sku, int quantity){
         Optional<Product> optionalProduct=this.findById(sku);
         if(optionalProduct.isPresent()){
