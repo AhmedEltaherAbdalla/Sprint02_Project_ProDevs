@@ -10,7 +10,8 @@ public record Shop(Inventory inventory, Repository<String, Order> orders) {
 
     public void placeOrder(Order order) {
         Objects.requireNonNull(order, "order must not be null");
-        inventory.take(order.sku(), order.quantity());
+        if(order.status()!=OrderStatus.CANCELLED)
+            inventory.take(order.sku(), order.quantity());
         orders.save(order.id(), order);
     }
 

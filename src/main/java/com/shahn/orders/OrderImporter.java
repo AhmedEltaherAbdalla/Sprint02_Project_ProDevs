@@ -9,7 +9,7 @@ import java.util.Set;
 
 public class OrderImporter {
 
-    static String importInventory(Inventory inv,String filePath){
+    static String importInventory(Shop shop,String filePath){
         StringBuilder report=new StringBuilder();
         Path pathObj=Path.of(filePath);
         try(BufferedReader reader= Files.newBufferedReader(pathObj)){
@@ -17,6 +17,7 @@ public class OrderImporter {
             reader.readLine();
             String line;
             long rowNumber=1; //Used for error reporting
+            Set<String> seenSKUs=new HashSet<>();
             while((line=reader.readLine())!=null){
                 rowNumber+=1;
                 String[] productInfo=line.split(",",-1);
@@ -28,8 +29,8 @@ public class OrderImporter {
                 }
                 String sku=productInfo[0].strip();
                 String name=productInfo[1].strip();
-                long price=0;
-                int quantity=0;
+                long price;
+                int quantity;
                 Category category;
                 // Try and catch around each field for more granular error reporting
                 try {
@@ -52,10 +53,15 @@ public class OrderImporter {
                 }
                 try{
                     Product p=new Product(sku,name,category,price,quantity);
-                    inv.save(sku,p);
+                    if(!seenSKUs.contains(sku)) {
+                        shop.inventory().save(sku, p);
+                        seenSKUs.add(sku);
+                    }
+                    else {
+                        report.append(String.format("line %d: Duplicate product SKU: %s\n", rowNumber, sku));
+                    }
                 }catch (IllegalArgumentException e){
                     report.append(String.format("Row %d: Failed to create product: %s\n",rowNumber,e.getMessage()));
-                    continue;
                 }
             }
 
@@ -65,7 +71,7 @@ public class OrderImporter {
         return  report.toString();
     }
 
-    static String importOrders(Repository<String,Order>orders,final Inventory inv,String filePath){
+    static String importOrders(Shop shop,String filePath){
         Path pathObj=Path.of(filePath);
         StringBuilder report=new StringBuilder();
         long imported=0,problems=0;
@@ -96,7 +102,7 @@ public class OrderImporter {
                 Order order;
                 String orderId=orderInfo[0].strip();
                 String sku=orderInfo[3].strip();
-                int quantity=0;
+                int quantity;
                 try{
                     quantity= Integer.parseInt(orderInfo[4].strip());
                 }catch (NumberFormatException e){
@@ -113,9 +119,9 @@ public class OrderImporter {
                     continue;
                 }
                 try{
-                    if(inv.findById(sku).isEmpty())
+                    if(shop.inventory().findById(sku).isEmpty())
                         throw new IllegalArgumentException("Unknown product: "+sku);
-                    Product product=inv.findById(sku).get();
+                    Product product=shop.inventory().findById(sku).get();
                     order=new Order(orderId,customer,sku,quantity,status,product.price()*(long)quantity);
                 } catch (IllegalArgumentException e){
                     report.append(String.format("line %d: %s\n",rowNumber,e.getMessage()));
@@ -123,17 +129,13 @@ public class OrderImporter {
                     continue;
                 }
                 if(!seenOrderIds.contains(orderId)) {
-                    if(status!=OrderStatus.CANCELLED){
-                        try{
-                            inv.take(sku,quantity);
+                    try{
+                            shop.placeOrder(order);
                         }catch(OutOfStockException e){
                             problems+=1;
                             report.append(String.format("line %d: %s\n",rowNumber,e.getMessage()));
                             continue;
                         }
-                    }
-                    imported+=1;
-                    orders.save(orderId, order);
                     seenOrderIds.add(orderId);
                 }
                 else {
