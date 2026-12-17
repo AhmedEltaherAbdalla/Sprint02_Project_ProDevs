@@ -10,7 +10,6 @@ line 24: Unknown status: RETURNED
 line 29: Out of stock: SH-301 wants 3, 2 left
 line 33: Duplicate order id: SO-1021
 
-
 === Shahn Store Day Report ===
 Revenue by category:
   CASES: EGP 3,600.00
