@@ -17,7 +17,7 @@ public class InventoryTest {
         inv.take(product.sku(),1);
 
         //Try to take 1 more from the stock
-        Inventory.OutOfStockException exception= assertThrows(Inventory.OutOfStockException.class,()-> inv.take(product.sku(),2));
+        Inventory.OutOfStockException exception= assertThrows(Inventory.OutOfStockException.class,()-> inv.take(product.sku(),1));
         assertEquals("Out of stock: SH-203 wants 1, 0 left",exception.getMessage());
     }
 

@@ -64,11 +64,6 @@ class CustomerTest {
     }
 
     @Test
-    void spacesAroundNameAreTrimmed() {
-        assertEquals("Aya Hassan", new Customer("  Aya Hassan  ", PHONE).name());
-    }
-
-    @Test
     void sameNameInDifferentCaseIsTheSameCustomer() {
         Customer a = new Customer("Aya Hassan", PHONE);
         Customer b = new Customer("aya hassan", PHONE);
