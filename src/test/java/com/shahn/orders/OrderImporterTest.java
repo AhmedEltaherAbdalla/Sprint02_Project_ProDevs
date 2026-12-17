@@ -30,7 +30,7 @@ public class OrderImporterTest {
         Files.writeString(csvFile,
                 "orderId,customerPhone,customerName,sku,quantity,status\n"+row+"\n");
 
-        Shop shop=new Shop(new Inventory(),new Repository<String,Order>());
+        Shop shop=new Shop(new Inventory(),new Repository<>());
         Product product=new Product("SH-101","TEST ITEM", Category.AUDIO,50_000,1);
         shop.inventory().save(product.sku(),product);
         String report=OrderImporter.importOrders(shop, csvFile.toString());
@@ -43,10 +43,12 @@ public class OrderImporterTest {
     void duplicateOrderTest(@TempDir Path tempDir)throws IOException{
         Path csvFile=tempDir.resolve("mock_orders");
         Files.writeString(csvFile,
-                "orderId,customerPhone,customerName,sku,quantity,status\n"
-                        +"SO-1001,01012345678,Aya Hassan,SH-101,1,DELIVERED\n"
-                        +"SO-1001,01012345678,Mohamed Hassan,SH-101,1,DELIVERED\n");
-        Shop shop=new Shop(new Inventory(),new Repository<String,Order>());
+                """
+                        orderId,customerPhone,customerName,sku,quantity,status
+                        SO-1001,01012345678,Aya Hassan,SH-101,1,DELIVERED
+                        SO-1001,01012345678,Mohamed Hassan,SH-101,1,DELIVERED
+                        """);
+        Shop shop=new Shop(new Inventory(),new Repository<>());
         Product product=new Product("SH-101","TEST ITEM", Category.AUDIO,50_000,1);
         shop.inventory().save(product.sku(),product);
         String report=OrderImporter.importOrders(shop, csvFile.toString());
