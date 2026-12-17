@@ -137,6 +137,7 @@ public class OrderImporter {
                             continue;
                         }
                     seenOrderIds.add(orderId);
+                    imported+=1;
                 }
                 else {
                     problems+=1;
@@ -146,6 +147,6 @@ public class OrderImporter {
         }catch (IOException e){
             report.append(String.format("Failed to load up orders file: %s\n", e.getMessage()));
         }
-        return String.format("%d orders imported and %d problems, in file order: ",imported,problems)+report.toString();
+        return String.format("%d orders imported and %d problems, in file order:\n",imported,problems)+report.toString();
     }
 }
